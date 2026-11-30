@@ -10,28 +10,42 @@ public class GrenadeLauncher : MonoBehaviour
     public float min = 0f;
     public float max = 10f;
     public bool exploding = false;
-    
+
+
     void Update()
     {
         if (InputManager.input.Player.Interact.WasPressedThisFrame())
         {
-            Instantiate(grenade, transform.position, transform.rotation);
-            grenade.GetComponent<Rigidbody>().AddForce(transform.forward * force);
-            grenade.GetComponent<Rigidbody>().AddTorque(new Vector3(Random.Range(min, max), Random.Range(min, max), Random.Range(min, max)), ForceMode.Impulse);
+            GameObject currentGrenade = Instantiate(grenade, transform.position, transform.rotation);
+            currentGrenade.GetComponent<Rigidbody>().AddForce(transform.forward * force, ForceMode.Impulse);
+            currentGrenade.GetComponent<Rigidbody>().AddTorque(new Vector3(Random.Range(min, max), Random.Range(min, max), Random.Range(min, max)), ForceMode.Impulse);
             exploding = true;
 
-            if (exploding)
+            if (exploding == true)
             {
-                StartCoroutine(GrenadeExplosion());
+                StartCoroutine(GrenadeExplosion(currentGrenade));
             }
         }
     }
 
-    IEnumerator GrenadeExplosion()
+    IEnumerator GrenadeExplosion(GameObject currentGrenade)
     {
         exploding = false;
         yield return new WaitForSeconds(3f);
-        Instantiate(explosion, transform.position, transform.rotation);
-        Destroy(grenade);
+        Instantiate(explosion, currentGrenade.transform.position, currentGrenade.transform.rotation);
+        Collider[] hitColliders = Physics.OverlapSphere(transform.position, 2.5f);
+        foreach (var item in hitColliders)
+        {
+            if (item.tag == "Enemy")
+            {
+                item.GetComponent<EnemyController>().Kill();
+            }
+
+            if (item.GetComponent<Rigidbody>() != null)
+            {
+               item.GetComponent<Rigidbody>().AddForce(new Vector3(1,1,1) * force, ForceMode.Impulse);
+            }
+        }
+        Destroy(currentGrenade);
     }
 }
