@@ -33,7 +33,7 @@ public class GrenadeLauncher : MonoBehaviour
         exploding = false;
         yield return new WaitForSeconds(3f);
         Instantiate(explosion, currentGrenade.transform.position, currentGrenade.transform.rotation);
-        Collider[] hitColliders = Physics.OverlapSphere(transform.position, 2.5f);
+        Collider[] hitColliders = Physics.OverlapSphere(currentGrenade.transform.position, 2.5f);
         foreach (var item in hitColliders)
         {
             if (item.tag == "Enemy")
